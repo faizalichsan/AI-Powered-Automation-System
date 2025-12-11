@@ -1,0 +1,57 @@
+# Core Web Framework
+Flask==3.0.0
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.1.1
+
+# Video Processing
+moviepy==1.0.3
+Pillow==10.1.0
+opencv-python==4.8.1.78
+
+# Text-to-Speech
+TTS==0.22.0
+pyttsx3==2.90
+
+# AI & NLP
+google-generativeai==0.3.2
+transformers==4.36.0
+torch==2.1.0
+
+# YouTube API
+google-api-python-client==2.108.0
+google-auth-oauthlib==1.1.0
+google-auth-httplib2==0.1.1
+
+# Stock Media APIs
+requests==2.31.0
+requests-cache==1.1.1
+
+# Database
+SQLAlchemy==2.0.23
+
+# Utilities
+python-dotenv==1.0.0
+schedule==1.2.0
+pytz==2023.3
+python-dateutil==2.8.2
+
+# Image Processing
+imageio==2.33.0
+imageio-ffmpeg==0.4.9
+
+# Background Tasks
+APScheduler==3.10.4
+
+# Security
+bcrypt==4.1.1
+Werkzeug==3.0.1
+
+# Trending & Scraping
+pytrends==4.9.2
+beautifulsoup4==4.12.2
+
+# Logging & Monitoring
+colorlog==6.8.0
+
+# Development
+python-multipart==0.0.6

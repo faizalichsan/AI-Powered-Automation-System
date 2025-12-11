@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Videos -->
+    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-blue-100 text-sm font-medium">Total Videos</p>
+                <h3 class="text-3xl font-bold mt-2">{{ total_videos }}</h3>
+            </div>
+            <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                <i class="fas fa-video text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Uploaded Videos -->
+    <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-green-100 text-sm font-medium">Uploaded</p>
+                <h3 class="text-3xl font-bold mt-2">{{ uploaded_videos }}</h3>
+            </div>
+            <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                <i class="fas fa-upload text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Views -->
+    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-purple-100 text-sm font-medium">Total Views</p>
+                <h3 class="text-3xl font-bold mt-2">{{ total_views|default(0) }}</h3>
+            </div>
+            <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                <i class="fas fa-eye text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Likes -->
+    <div class="bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-pink-100 text-sm font-medium">Total Likes</p>
+                <h3 class="text-3xl font-bold mt-2">{{ total_likes|default(0) }}</h3>
+            </div>
+            <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                <i class="fas fa-heart text-2xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quota & Quick Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+    <!-- YouTube Quota -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-chart-bar text-indigo-600 mr-2"></i>YouTube API Quota
+        </h3>
+        <div class="space-y-3">
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-600">Used Today</span>
+                <span class="font-semibold">{{ quota.quota_used }} / {{ quota.quota_limit }}</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-3 rounded-full"
+                    style="width: {{ (quota.quota_used / quota.quota_limit * 100)|round }}%"></div>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-600">Uploads Today</span>
+                <span class="font-semibold">{{ quota.uploads_count }} / 6</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="lg:col-span-2 bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-bolt text-yellow-500 mr-2"></i>Quick Actions
+        </h3>
+        <div class="grid grid-cols-2 gap-4">
+            <button onclick="showGenerateModal()"
+                class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-3 rounded-lg hover:from-indigo-600 hover:to-purple-600 transition shadow-md">
+                <i class="fas fa-plus mr-2"></i>Generate Video
+            </button>
+            <a href="/schedules"
+                class="bg-gradient-to-r from-green-500 to-teal-500 text-white px-4 py-3 rounded-lg hover:from-green-600 hover:to-teal-600 transition shadow-md text-center">
+                <i class="fas fa-clock mr-2"></i>New Schedule
+            </a>
+            <a href="/niches"
+                class="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-4 py-3 rounded-lg hover:from-blue-600 hover:to-cyan-600 transition shadow-md text-center">
+                <i class="fas fa-tags mr-2"></i>Manage Niches
+            </a>
+            <a href="/settings"
+                class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-4 py-3 rounded-lg hover:from-orange-600 hover:to-red-600 transition shadow-md text-center">
+                <i class="fas fa-cog mr-2"></i>Settings
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Videos & Active Schedules -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Recent Videos -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">
+                <i class="fas fa-film text-indigo-600 mr-2"></i>Recent Videos
+            </h3>
+            <a href="/videos" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
+                View All <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+
+        <div class="space-y-3">
+            {% for video in recent_videos[:5] %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                <div class="flex-1">
+                    <p class="font-medium text-gray-800 text-sm truncate">{{ video.title }}</p>
+                    <p class="text-xs text-gray-500 mt-1">
+                        <i class="fas fa-tag mr-1"></i>{{ video.niche_name }}
+                        <span class="ml-2"><i class="far fa-clock mr-1"></i>{{ video.created_at[:10] }}</span>
+                    </p>
+                </div>
+                <span class="px-3 py-1 text-xs rounded-full
+                    {% if video.status == 'uploaded' %}bg-green-100 text-green-600
+                    {% elif video.status == 'processing' %}bg-yellow-100 text-yellow-600
+                    {% elif video.status == 'failed' %}bg-red-100 text-red-600
+                    {% else %}bg-gray-100 text-gray-600{% endif %}">
+                    {{ video.status }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Active Schedules -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">
+                <i class="fas fa-clock text-green-600 mr-2"></i>Active Schedules
+            </h3>
+            <a href="/schedules" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
+                View All <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+
+        <div class="space-y-3">
+            {% if active_schedules %}
+            {% for schedule in active_schedules[:5] %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div class="flex-1">
+                    <p class="font-medium text-gray-800 text-sm">{{ schedule.niche_name }}</p>
+                    <p class="text-xs text-gray-500 mt-1">
+                        <i class="fas fa-sync-alt mr-1"></i>{{ schedule.cron_expression }}
+                    </p>
+                </div>
+                <span class="text-xs bg-green-100 text-green-600 px-3 py-1 rounded-full">
+                    <i class="fas fa-check-circle mr-1"></i>Active
+                </span>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-gray-500 text-center py-8">
+                <i class="fas fa-info-circle mr-2"></i>No active schedules
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Generate Video Modal (Simple version) -->
+<div id="generateModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-xl shadow-2xl p-8 max-w-md w-full mx-4">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4">Generate New Video</h3>
+        <p class="text-gray-600 mb-6">This will generate a new video based on your niche settings.</p>
+
+        <form id="generateForm" onsubmit="generateVideo(event)">
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">Niche</label>
+                <select name="niche_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                    <!-- Will be populated dynamically -->
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">Duration (seconds)</label>
+                <input type="number" name="duration" value="30" min="15" max="60"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+            </div>
+
+            <div class="mb-6">
+                <label class="flex items-center">
+                    <input type="checkbox" name="auto_upload" checked class="mr-2">
+                    <span class="text-sm text-gray-700">Auto-upload to YouTube</span>
+                </label>
+            </div>
+
+            <div class="flex space-x-4">
+                <button type="button" onclick="hideGenerateModal()"
+                    class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="flex-1 bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-2 rounded-lg hover:from-indigo-600 hover:to-purple-600">
+                    Generate
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function showGenerateModal() {
+        document.getElementById('generateModal').classList.remove('hidden');
+    }
+
+    function hideGenerateModal() {
+        document.getElementById('generateModal').classList.add('hidden');
+    }
+
+    function generateVideo(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+
+        // Show loading state
+        alert('Generating video... This may take a few minutes.');
+
+        fetch('/api/generate-video', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                niche_id: formData.get('niche_id'),
+                duration: parseInt(formData.get('duration')),
+                auto_upload: formData.get('auto_upload') === 'on'
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Video generated successfully!');
+                    hideGenerateModal();
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}YouTube Shorts Auto Bot{% endblock %}</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js for interactivity -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="{ sidebarOpen: false }">
+    
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-indigo-900 to-indigo-700 text-white transform transition-transform duration-300 ease-in-out lg:translate-x-0"
+               :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
+            
+            <!-- Logo -->
+            <div class="flex items-center justify-between p-6 border-b border-indigo-600">
+                <div>
+                    <h1 class="text-xl font-bold"><i class="fas fa-video mr-2"></i>Shorts Bot</h1>
+                    <p class="text-xs text-indigo-200 mt-1">AI-Powered Automation</p>
+                </div>
+                <button @click="sidebarOpen = false" class="lg:hidden">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="p-4 space-y-2">
+                <a href="/" class="flex items-center px-4 py-3 rounded-lg hover:bg-indigo-600 transition {% if request.endpoint == 'dashboard' %}bg-indigo-600{% endif %}">
+                    <i class="fas fa-home w-6"></i>
+                    <span class="ml-3">Dashboard</span>
+                </a>
+                <a href="/niches" class="flex items-center px-4 py-3 rounded-lg hover:bg-indigo-600 transition {% if request.endpoint == 'niches' %}bg-indigo-600{% endif %}">
+                    <i class="fas fa-tags w-6"></i>
+                    <span class="ml-3">Niches</span>
+                </a>
+                <a href="/videos" class="flex items-center px-4 py-3 rounded-lg hover:bg-indigo-600 transition {% if request.endpoint == 'videos' %}bg-indigo-600{% endif %}">
+                    <i class="fas fa-film w-6"></i>
+                    <span class="ml-3">Videos</span>
+                </a>
+                <a href="/schedules" class="flex items-center px-4 py-3 rounded-lg hover:bg-indigo-600 transition {% if request.endpoint == 'schedules' %}bg-indigo-600{% endif %}">
+                    <i class="fas fa-clock w-6"></i>
+                    <span class="ml-3">Schedules</span>
+                </a>
+                <a href="/settings" class="flex items-center px-4 py-3 rounded-lg hover:bg-indigo-600 transition {% if request.endpoint == 'settings' %}bg-indigo-600{% endif %}">
+                    <i class="fas fa-cog w-6"></i>
+                    <span class="ml-3">Settings</span>
+                </a>
+                <a href="/logs" class="flex items-center px-4 py-3 rounded-lg hover:bg-indigo-600 transition {% if request.endpoint == 'logs' %}bg-indigo-600{% endif %}">
+                    <i class="fas fa-exclamation-triangle w-6"></i>
+                    <span class="ml-3">Error Logs</span>
+                </a>
+            </nav>
+            
+            <!-- User Info -->
+            <div class="absolute bottom-0 w-full p-4 border-t border-indigo-600">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium">{{ username }}</p>
+                            <p class="text-xs text-indigo-200">Admin</p>
+                        </div>
+                    </div>
+                    <a href="/logout" class="text-indigo-200 hover:text-white">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden lg:ml-64">
+            
+            <!-- Top Bar -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <button @click="sidebarOpen = true" class="lg:hidden text-gray-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    
+                    <h2 class="text-2xl font-semibold text-gray-800">
+                        {% block page_title %}Dashboard{% endblock %}
+                    </h2>
+                    
+                    <div class="flex items-center space-x-4">
+                        <button onclick="updateStats()" class="p-2 text-gray-600 hover:text-gray-800 rounded-lg hover:bg-gray-100">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <div class="text-sm text-gray-600">
+                            <i class="far fa-clock mr-1"></i>
+                            <span id="current-time"></span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Page Content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                {% block content %}{% endblock %}
+            </main>
+            
+        </div>
+    </div>
+    
+    <!-- Backdrop for mobile sidebar -->
+    <div x-show="sidebarOpen" 
+         @click="sidebarOpen = false"
+         x-cloak
+         class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"></div>
+    
+    <!-- Global Scripts -->
+    <script>
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('id-ID');
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        // Update statistics
+        async function updateStats() {
+            const response = await fetch('/api/stats/update');
+            if (response.ok) {
+                location.reload();
+            }
+        }
+        
+        // Show success message
+        function showSuccess(message) {
+            alert(message); // Simple alert, can be replaced with toast notification
+        }
+        
+        // Show error message
+        function showError(message) {
+            alert('Error: ' + message);
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+    
+</body>
+</html>

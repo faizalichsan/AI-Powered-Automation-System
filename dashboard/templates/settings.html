@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- System Settings -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-6">
+            <i class="fas fa-cog text-indigo-600 mr-2"></i>System Settings
+        </h3>
+
+        <form>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2">Max Daily Uploads</label>
+                    <input type="number" value="{{ settings.max_daily_uploads|default(6) }}"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                    <p class="text-xs text-gray-500 mt-1">YouTube API quota limit: ~6 per day</p>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2">Default Video Privacy</label>
+                    <select class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                        <option value="public">Public</option>
+                        <option value="unlisted">Unlisted</option>
+                        <option value="private">Private</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 text-sm font-semibold mb-2">Voice Engine</label>
+                    <select class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                        <option value="coqui">Coqui TTS (High Quality)</option>
+                        <option value="pyttsx3">pyttsx3 (Offline)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-800">Enable Auto Scheduler</p>
+                        <p class="text-xs text-gray-500">Automatically post videos based on schedules</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked class="sr-only peer">
+                        <div
+                            class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600">
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- API Keys -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-6">
+            <i class="fas fa-key text-yellow-600 mr-2"></i>API Keys
+        </h3>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                    <i class="fas fa-robot mr-1"></i>Google Gemini API
+                </label>
+                <div class="flex">
+                    <input type="password" value="********************"
+                        class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg">
+                    <button class="px-4 bg-gray-200 hover:bg-gray-300 rounded-r-lg">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <a href="https://makersuite.google.com/app/apikey" target="_blank"
+                    class="text-xs text-indigo-600 hover:underline">
+                    Get API Key →
+                </a>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                    <i class="fab fa-youtube mr-1"></i>YouTube Client ID
+                </label>
+                <input type="text" value="********************"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                <a href="https://console.cloud.google.com/" target="_blank"
+                    class="text-xs text-indigo-600 hover:underline">
+                    Setup YouTube API →
+                </a>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                    <i class="fas fa-camera mr-1"></i>Pexels API Key
+                </label>
+                <input type="password" value="********************"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                <a href="https://www.pexels.com/api/" target="_blank" class="text-xs text-indigo-600 hover:underline">
+                    Get API Key →
+                </a>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                    <i class="fas fa-image mr-1"></i>Unsplash Access Key
+                </label>
+                <input type="password" value="********************"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                <a href="https://unsplash.com/developers" target="_blank"
+                    class="text-xs text-indigo-600 hover:underline">
+                    Get Access Key →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- YouTube Channels -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-semibold text-gray-800">
+                <i class="fab fa-youtube text-red-600 mr-2"></i>YouTube Channels
+            </h3>
+            <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm">
+                <i class="fas fa-plus mr-1"></i>Add Channel
+            </button>
+        </div>
+
+        <div class="space-y-3">
+            {% if channels %}
+            {% for channel in channels %}
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div>
+                    <p class="font-medium text-gray-800">{{ channel.channel_name }}</p>
+                    <p class="text-xs text-gray-500">
+                        {% if channel.youtube_channel_id %}
+                        ID: {{ channel.youtube_channel_id[:20] }}...
+                        {% else %}
+                        Not connected
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="flex space-x-2">
+                    {% if channel.refresh_token %}
+                    <span class="px-3 py-1 text-xs bg-green-100 text-green-600 rounded-full">
+                        <i class="fas fa-check-circle mr-1"></i>Connected
+                    </span>
+                    {% else %}
+                    <button class="px-3 py-1 text-xs bg-yellow-100 text-yellow-600 rounded-full hover:bg-yellow-200">
+                        <i class="fas fa-link mr-1"></i>Connect
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-8 text-gray-500">
+                <i class="fab fa-youtube text-4xl mb-2"></i>
+                <p>No channels configured</p>
+                <p class="text-xs">Add a channel to start uploading</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- System Info -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-6">
+            <i class="fas fa-info-circle text-blue-600 mr-2"></i>System Information
+        </h3>
+
+        <div class="space-y-3 text-sm">
+            <div class="flex justify-between py-2 border-b border-gray-200">
+                <span class="text-gray-600">Version</span>
+                <span class="font-semibold text-gray-800">1.0.0</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-200">
+                <span class="text-gray-600">Python Version</span>
+                <span class="font-semibold text-gray-800">3.10+</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-200">
+                <span class="text-gray-600">Database</span>
+                <span class="font-semibold text-gray-800">SQLite</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-gray-200">
+                <span class="text-gray-600">Framework</span>
+                <span class="font-semibold text-gray-800">Flask</span>
+            </div>
+            <div class="flex justify-between py-2">
+                <span class="text-gray-600">Status</span>
+                <span class="px-3 py-1 text-xs bg-green-100 text-green-600 rounded-full">
+                    <i class="fas fa-circle text-xs mr-1"></i>Running
+                </span>
+            </div>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-gray-200">
+            <button
+                class="w-full px-4 py-3 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-lg hover:from-red-600 hover:to-pink-600">
+                <i class="fas fa-sync-alt mr-2"></i>Restart System
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Save Button -->
+<div class="mt-6 flex justify-end">
+    <button
+        class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 shadow-lg">
+        <i class="fas fa-save mr-2"></i>Save All Settings
+    </button>
+</div>
+
+{% endblock %}
